@@ -10,3 +10,37 @@
 export interface DemoResponse {
   message: string;
 }
+
+export interface Course {
+  id: string;
+  name: string;
+  code: string;
+  department: string;
+  teacher: string;
+  color: string;
+}
+
+export interface ScheduleItem {
+  id: string;
+  day: "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday";
+  startTime: string;
+  endTime: string;
+  courseId: string;
+  room: string;
+  type: "lecture" | "lab";
+}
+
+export interface ExamItem {
+  id: string;
+  date: string;
+  time: string;
+  courseId: string;
+  room: string;
+  type: "midterm" | "final" | "quiz";
+}
+
+export interface UniversityDataResponse {
+  courses: Course[];
+  schedule: ScheduleItem[];
+  exams: ExamItem[];
+}
