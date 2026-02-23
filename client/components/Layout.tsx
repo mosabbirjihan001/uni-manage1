@@ -1,11 +1,11 @@
 import { AppSidebar } from "./AppSidebar";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
-import { ReactNode, useState } from "react";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { ReactNode, useState, useEffect } from "react";
 import { useLocation, Link } from "react-router-dom";
 import { useAuth } from "@/hooks/use-auth";
-import { Bell, GraduationCap, Info } from "lucide-react";
+import { Bell, GraduationCap, Info, Clock, CalendarDays } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 
@@ -27,6 +27,12 @@ export function Layout({ children, title }: LayoutProps) {
   const location = useLocation();
   const { user } = useAuth();
   const currentTitle = title || routeNames[location.pathname] || "Page";
+  const [time, setTime] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   const notifications = [
     { id: 1, title: "Exam Reminder", message: "Data Structures Midterm in 3 days.", time: "2h ago", icon: Info },
@@ -43,48 +49,71 @@ export function Layout({ children, title }: LayoutProps) {
         <header className="flex h-16 shrink-0 items-center gap-2 border-b bg-background px-4 sticky top-0 z-10">
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mr-2 h-4" />
-          <Breadcrumb>
+          
+          <div className="flex flex-col items-start gap-0.5 mr-4 overflow-hidden max-w-[150px] md:max-w-none">
+            <span className="text-sm font-bold truncate leading-none text-primary">
+              {user.name}
+            </span>
+            <span className="text-[10px] text-muted-foreground uppercase tracking-tight leading-none">
+              {user.department} {user.batch && `• ${user.batch}`}
+            </span>
+          </div>
+
+          <Separator orientation="vertical" className="hidden md:block mr-2 h-4" />
+
+          <Breadcrumb className="hidden lg:block">
             <BreadcrumbList>
-              <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbLink asChild>
-                  <Link to="/">UniManage</Link>
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator className="hidden md:block" />
               <BreadcrumbItem>
                 <BreadcrumbPage>{currentTitle}</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-          <div className="ml-auto flex items-center gap-4">
+
+          <div className="ml-auto flex items-center gap-2 md:gap-4">
+            <div className="hidden sm:flex items-center gap-3 px-3 py-1.5 rounded-full bg-slate-100/80 border border-slate-200 shadow-sm text-slate-700">
+               <div className="flex items-center gap-1.5 border-r border-slate-200 pr-3">
+                  <CalendarDays className="h-3.5 w-3.5 text-primary" />
+                  <span className="text-xs font-medium uppercase">{time.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+               </div>
+               <div className="flex items-center gap-1.5 pl-1 min-w-[70px]">
+                  <Clock className="h-3.5 w-3.5 text-primary" />
+                  <span className="text-xs font-mono font-bold">{time.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
+               </div>
+            </div>
+
              <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                   <Button variant="ghost" size="icon" className="relative rounded-full">
+                   <Button variant="ghost" size="icon" className="relative rounded-full hover:bg-slate-100 h-9 w-9">
                       <Bell className="h-5 w-5" />
-                      <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-destructive" />
+                      <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-destructive border-2 border-background" />
                    </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-80">
-                   <DropdownMenuLabel>Notifications</DropdownMenuLabel>
-                   <DropdownMenuSeparator />
-                   {notifications.map((notif) => (
-                      <DropdownMenuItem key={notif.id} className="flex flex-col items-start gap-1 p-3">
-                         <div className="flex items-center gap-2 w-full">
-                            <notif.icon className="h-4 w-4 text-primary" />
-                            <span className="font-semibold text-sm">{notif.title}</span>
-                            <span className="ml-auto text-[10px] text-muted-foreground">{notif.time}</span>
-                         </div>
-                         <p className="text-xs text-muted-foreground line-clamp-2">{notif.message}</p>
-                      </DropdownMenuItem>
-                   ))}
-                   <DropdownMenuSeparator />
-                   <DropdownMenuItem className="justify-center text-xs text-primary font-medium p-2">
-                      View all notifications
+                <DropdownMenuContent align="end" className="w-80 p-0 shadow-lg border-slate-200">
+                   <div className="bg-primary p-3">
+                      <DropdownMenuLabel className="text-primary-foreground font-bold p-0">Notification Center</DropdownMenuLabel>
+                   </div>
+                   <div className="max-h-[300px] overflow-auto">
+                      {notifications.map((notif) => (
+                          <DropdownMenuItem key={notif.id} className="flex flex-col items-start gap-1 p-3 border-b last:border-0 focus:bg-slate-50">
+                            <div className="flex items-center gap-2 w-full">
+                                <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center">
+                                  <notif.icon className="h-3 w-3 text-primary" />
+                                </div>
+                                <span className="font-semibold text-sm">{notif.title}</span>
+                                <span className="ml-auto text-[10px] text-muted-foreground">{notif.time}</span>
+                            </div>
+                            <p className="text-xs text-muted-foreground pl-8">{notif.message}</p>
+                          </DropdownMenuItem>
+                      ))}
+                   </div>
+                   <DropdownMenuItem className="justify-center text-xs text-primary font-bold p-3 hover:bg-slate-50">
+                      View all activities
                    </DropdownMenuItem>
                 </DropdownMenuContent>
              </DropdownMenu>
-             <Link to="/profile">
-                <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-medium text-sm">
+
+             <Link to="/profile" className="flex items-center h-9 px-1 rounded-full hover:bg-slate-100 transition-colors">
+                <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm shadow-sm">
                    {user.name.substring(0, 2).toUpperCase()}
                 </div>
              </Link>
