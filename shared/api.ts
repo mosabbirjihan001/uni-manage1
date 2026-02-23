@@ -44,6 +44,7 @@ export interface UniversityDataResponse {
   schedule: ScheduleItem[];
   exams: ExamItem[];
   materials: Material[];
+  routineImageUrl?: string;
 }
 
 export type UserRole = "student" | "admin";
