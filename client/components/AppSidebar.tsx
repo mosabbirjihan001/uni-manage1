@@ -1,4 +1,4 @@
-import { Calendar, GraduationCap, Home, BookOpen, Clock, Settings, User } from "lucide-react";
+import { Calendar, GraduationCap, Home, BookOpen, Clock, Settings, User as UserIcon, LogOut, ShieldCheck } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -12,8 +12,11 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar";
 import { Link, useLocation } from "react-router-dom";
+import { useAuth } from "@/hooks/use-auth";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
-const items = [
+const studentItems = [
   {
     title: "Dashboard",
     url: "/",
@@ -36,24 +39,46 @@ const items = [
   },
 ];
 
+const adminItems = [
+  {
+    title: "Overview",
+    url: "/",
+    icon: Home,
+  },
+  {
+    title: "Management",
+    url: "/admin",
+    icon: ShieldCheck,
+  },
+  {
+    title: "Courses",
+    url: "/courses",
+    icon: BookOpen,
+  },
+];
+
 export function AppSidebar() {
   const location = useLocation();
+  const { user, logout } = useAuth();
+
+  if (!user) return null;
+  const items = user.role === "admin" ? adminItems : studentItems;
 
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="flex items-center justify-center py-6">
-        <div className="flex items-center gap-2 px-4 group-data-[collapsible=icon]:px-0">
+        <Link to="/" className="flex items-center gap-2 px-4 group-data-[collapsible=icon]:px-0">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <GraduationCap className="h-6 w-6" />
           </div>
           <span className="text-xl font-bold tracking-tight group-data-[collapsible=icon]:hidden">
             UniManage
           </span>
-        </div>
+        </Link>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Main Menu</SidebarGroupLabel>
+          <SidebarGroupLabel>{user.role === "admin" ? "Admin Console" : "Main Menu"}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => (
@@ -77,16 +102,33 @@ export function AppSidebar() {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
-               <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                <User className="size-4" />
-              </div>
-              <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-                <span className="truncate font-semibold">John Doe</span>
-                <span className="truncate text-xs">Student</span>
-              </div>
-              <Settings className="ml-auto size-4 group-data-[collapsible=icon]:hidden" />
-            </SidebarMenuButton>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
+                  <Avatar className="h-8 w-8 rounded-lg">
+                    <AvatarImage src={user.avatar} alt={user.name} />
+                    <AvatarFallback className="rounded-lg">{user.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+                  </Avatar>
+                  <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
+                    <span className="truncate font-semibold">{user.name}</span>
+                    <span className="truncate text-xs capitalize">{user.role}</span>
+                  </div>
+                  <Settings className="ml-auto size-4 group-data-[collapsible=icon]:hidden" />
+                </SidebarMenuButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="right" align="end" className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg">
+                <DropdownMenuItem asChild>
+                  <Link to="/profile" className="flex items-center gap-2">
+                    <UserIcon className="size-4" />
+                    <span>My Profile</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={logout} className="text-destructive focus:text-destructive">
+                  <LogOut className="size-4" />
+                  <span>Log out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

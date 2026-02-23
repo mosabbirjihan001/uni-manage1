@@ -43,4 +43,30 @@ export interface UniversityDataResponse {
   courses: Course[];
   schedule: ScheduleItem[];
   exams: ExamItem[];
+  materials: Material[];
+}
+
+export type UserRole = "student" | "admin";
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  department?: string;
+  avatar?: string;
+}
+
+export interface Material {
+  id: string;
+  courseId: string;
+  title: string;
+  type: "pdf" | "image";
+  url: string;
+  uploadedAt: string;
+}
+
+export interface AuthResponse {
+  user: User;
+  token: string;
 }

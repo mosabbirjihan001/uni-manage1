@@ -1,5 +1,5 @@
 import { RequestHandler } from "express";
-import { UniversityDataResponse, Course, ScheduleItem, ExamItem } from "@shared/api";
+import { UniversityDataResponse, Course, ScheduleItem, ExamItem, Material } from "@shared/api";
 
 const courses: Course[] = [
   { id: "c1", name: "Data Structures and Algorithms", code: "CSE201", department: "Computer Science", teacher: "Dr. Alan Turing", color: "#3B82F6" },
@@ -24,11 +24,23 @@ const exams: ExamItem[] = [
   { id: "e3", date: "2024-06-20", time: "09:00 AM", courseId: "c3", room: "Exam Center", type: "final" },
 ];
 
+const materials: Material[] = [
+  { id: "m1", courseId: "c1", title: "Lec 1: Intro to DSA", type: "pdf", url: "#", uploadedAt: "2024-03-01" },
+  { id: "m2", courseId: "c1", title: "Array vs LinkedList Diagram", type: "image", url: "#", uploadedAt: "2024-03-05" },
+  { id: "m3", courseId: "c2", title: "SQL Cheat Sheet", type: "pdf", url: "#", uploadedAt: "2024-03-10" },
+];
+
 export const handleGetUniversityData: RequestHandler = (req, res) => {
   const data: UniversityDataResponse = {
     courses,
     schedule,
-    exams
+    exams,
+    materials
   };
   res.json(data);
+};
+
+export const handleUpdateProfile: RequestHandler = (req, res) => {
+  // In a real app, update DB
+  res.json({ message: "Profile updated successfully" });
 };

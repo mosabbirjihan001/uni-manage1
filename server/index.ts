@@ -2,7 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { handleDemo } from "./routes/demo";
-import { handleGetUniversityData } from "./routes/university";
+import { handleGetUniversityData, handleUpdateProfile } from "./routes/university";
 
 export function createServer() {
   const app = express();
@@ -20,6 +20,7 @@ export function createServer() {
 
   app.get("/api/demo", handleDemo);
   app.get("/api/university-data", handleGetUniversityData);
+  app.post("/api/profile/update", handleUpdateProfile);
 
   return app;
 }
