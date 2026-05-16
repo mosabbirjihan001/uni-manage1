@@ -9,13 +9,24 @@ import { toast } from "sonner";
 import { useState } from "react";
 
 export default function Profile() {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, deleteAccount } = useAuth();
   const [name, setName] = useState(user?.name || "");
   const [email, setEmail] = useState(user?.email || "");
   const [dept, setDept] = useState(user?.department || "");
 
-  const handleUpdate = (e: React.FormEvent) => {
+  const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
+    const response = await fetch("/api/profile/update", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, department: dept }),
+    });
+
+    if (!response.ok) {
+      toast.error("Profile update failed");
+      return;
+    }
+
     updateUser({ name, email, department: dept });
     toast.success("Profile updated successfully");
   };
@@ -74,7 +85,16 @@ export default function Profile() {
             <CardDescription>Actions that cannot be undone.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Button variant="destructive">Delete Account</Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (window.confirm("Delete this account from this browser?")) {
+                  deleteAccount();
+                }
+              }}
+            >
+              Delete Account
+            </Button>
           </CardContent>
         </Card>
       </div>

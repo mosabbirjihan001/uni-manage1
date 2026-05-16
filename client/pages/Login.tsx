@@ -5,25 +5,45 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { GraduationCap, ShieldCheck, User, Building, Hash } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { GraduationCap, ShieldCheck, User, Building, Hash, Mail, Lock } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Login() {
+  const [mode, setMode] = useState("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [dept, setDept] = useState("");
   const [batch, setBatch] = useState("");
   const [role, setRole] = useState<"student" | "admin">("student");
-  const { login } = useAuth();
+  const { login, register } = useAuth();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const resetForm = () => {
+    setName("");
+    setEmail("");
+    setPassword("");
+    setDept("");
+    setBatch("");
+    setRole("student");
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email || !dept || !batch || (role === "admin" && !password)) {
+    if (!email.trim() || !password) {
+      toast.error("Please enter your email and password");
+      return;
+    }
+    await login({ email: email.trim(), password, role });
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !email.trim() || !password || !dept.trim() || !batch.trim()) {
       toast.error("Please fill in all fields");
       return;
     }
-    await login({ name, email, password, role, department: dept, batch });
+    await register({ name, email, password, department: dept, batch });
   };
 
   return (
@@ -39,95 +59,114 @@ export default function Login() {
 
         <Card className="border-none shadow-xl shadow-slate-200/50 overflow-hidden">
           <CardHeader className="bg-white border-b border-slate-100">
-            <CardTitle>Portal Login</CardTitle>
-            <CardDescription>Enter your details to access your account</CardDescription>
+            <CardTitle>Portal Access</CardTitle>
+            <CardDescription>Sign in or create your university account</CardDescription>
           </CardHeader>
-          <form onSubmit={handleSubmit}>
-            <CardContent className="space-y-6 pt-6">
-              <div className="space-y-4">
-                <Label>Login As</Label>
-                <RadioGroup 
-                  defaultValue="student" 
-                  className="grid grid-cols-2 gap-4"
-                  onValueChange={(v) => setRole(v as any)}
-                >
-                  <div>
-                    <RadioGroupItem value="student" id="student" className="peer sr-only" />
-                    <Label
-                      htmlFor="student"
-                      className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary transition-all"
-                    >
-                      <GraduationCap className="mb-3 h-6 w-6" />
-                      Student
-                    </Label>
-                  </div>
-                  <div>
-                    <RadioGroupItem value="admin" id="admin" className="peer sr-only" />
-                    <Label
-                      htmlFor="admin"
-                      className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary transition-all"
-                    >
-                      <ShieldCheck className="mb-3 h-6 w-6" />
-                      Admin
-                    </Label>
-                  </div>
-                </RadioGroup>
-              </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="name">Full Name</Label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                    <Input id="name" placeholder="John Doe" className="pl-10" required value={name} onChange={(e) => setName(e.target.value)} />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email address</Label>
-                  <Input id="email" type="email" placeholder="name@university.edu" required value={email} onChange={(e) => setEmail(e.target.value)} />
-                </div>
-              </div>
+          <Tabs value={mode} onValueChange={(value) => { setMode(value); resetForm(); }}>
+            <div className="px-6 pt-6">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="login">Login</TabsTrigger>
+                <TabsTrigger value="register">Register</TabsTrigger>
+              </TabsList>
+            </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="dept">Department</Label>
-                  <div className="relative">
-                    <Building className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                    <Input id="dept" placeholder="CSE / EEE / BBA" className="pl-10" required value={dept} onChange={(e) => setDept(e.target.value)} />
+            <TabsContent value="login" className="m-0">
+              <form onSubmit={handleLogin}>
+                <CardContent className="space-y-5 pt-6">
+                  <div className="space-y-4">
+                    <Label>Login As</Label>
+                    <RadioGroup value={role} className="grid grid-cols-2 gap-4" onValueChange={(value) => setRole(value as "student" | "admin")}>
+                      <div>
+                        <RadioGroupItem value="student" id="login-student" className="peer sr-only" />
+                        <Label htmlFor="login-student" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary transition-all">
+                          <GraduationCap className="mb-3 h-6 w-6" />
+                          Student
+                        </Label>
+                      </div>
+                      <div>
+                        <RadioGroupItem value="admin" id="login-admin" className="peer sr-only" />
+                        <Label htmlFor="login-admin" className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary transition-all">
+                          <ShieldCheck className="mb-3 h-6 w-6" />
+                          Admin
+                        </Label>
+                      </div>
+                    </RadioGroup>
                   </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="batch">Batch / Session</Label>
-                  <div className="relative">
-                    <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                    <Input id="batch" placeholder="e.g. 2024" className="pl-10" required value={batch} onChange={(e) => setBatch(e.target.value)} />
+                  <div className="space-y-2">
+                    <Label htmlFor="login-email">Email address</Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                      <Input id="login-email" type="text" inputMode="email" placeholder="name@university.edu" className="pl-10" value={email} onChange={(e) => setEmail(e.target.value)} />
+                    </div>
                   </div>
-                </div>
-              </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="login-password">Password</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                      <Input id="login-password" type="password" placeholder="Enter password" className="pl-10" value={password} onChange={(e) => setPassword(e.target.value)} />
+                    </div>
+                  </div>
+                </CardContent>
+                <CardFooter className="bg-slate-50 border-t border-slate-100 py-6">
+                  <Button type="submit" className="w-full text-lg h-12 shadow-md hover:shadow-lg transition-all">
+                    Sign In
+                  </Button>
+                </CardFooter>
+              </form>
+            </TabsContent>
 
-              <div className="space-y-2">
-                <Label htmlFor="password">Password {role === "admin" && <span className="text-red-500 font-bold">*</span>}</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  required={role === "admin"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-                {role === "admin" && (
-                  <p className="text-[10px] text-slate-400 mt-1">
-                    Fixed credentials required for admin login.
-                  </p>
-                )}
-              </div>
-            </CardContent>
-            <CardFooter className="flex flex-col gap-4 bg-slate-50 border-t border-slate-100 py-6">
-              <Button type="submit" className="w-full text-lg h-12 shadow-md hover:shadow-lg transition-all">
-                Sign In to Portal
-              </Button>
-            </CardFooter>
-          </form>
+            <TabsContent value="register" className="m-0">
+              <form onSubmit={handleRegister}>
+                <CardContent className="space-y-6 pt-6">
+                  <div className="rounded-md border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">
+                    Student registration only. Admin access is assigned by the university.
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="name">Full Name</Label>
+                      <div className="relative">
+                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                        <Input id="name" placeholder="John Doe" className="pl-10" value={name} onChange={(e) => setName(e.target.value)} />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="email">Email address</Label>
+                      <Input id="email" type="text" inputMode="email" placeholder="name@university.edu" value={email} onChange={(e) => setEmail(e.target.value)} />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="dept">Department</Label>
+                      <div className="relative">
+                        <Building className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                        <Input id="dept" placeholder="CSE / EEE / BBA" className="pl-10" value={dept} onChange={(e) => setDept(e.target.value)} />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="batch">Batch / Session</Label>
+                      <div className="relative">
+                        <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                        <Input id="batch" placeholder="e.g. 2024" className="pl-10" value={batch} onChange={(e) => setBatch(e.target.value)} />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="password">Password</Label>
+                    <Input id="password" type="password" placeholder="Enter password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                  </div>
+                </CardContent>
+                <CardFooter className="bg-slate-50 border-t border-slate-100 py-6">
+                  <Button type="submit" className="w-full text-lg h-12 shadow-md hover:shadow-lg transition-all">
+                    Create Account
+                  </Button>
+                </CardFooter>
+              </form>
+            </TabsContent>
+          </Tabs>
         </Card>
       </div>
     </div>

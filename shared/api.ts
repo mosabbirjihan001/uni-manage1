@@ -45,6 +45,7 @@ export interface UniversityDataResponse {
   exams: ExamItem[];
   materials: Material[];
   routineImageUrl?: string;
+  notifications: NotificationItem[];
 }
 
 export type UserRole = "student" | "admin";
@@ -66,6 +67,15 @@ export interface Material {
   type: "pdf" | "image";
   url: string;
   uploadedAt: string;
+}
+
+export interface NotificationItem {
+  id: string;
+  title: string;
+  message: string;
+  time: string;
+  read: boolean;
+  category: "course" | "routine" | "exam" | "material" | "profile" | "system";
 }
 
 export interface AuthResponse {

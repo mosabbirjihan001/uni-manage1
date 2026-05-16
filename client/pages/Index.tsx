@@ -4,8 +4,10 @@ import { Layout } from "@/components/Layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BookOpen, Calendar, Clock, GraduationCap, Users } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Index() {
+  const { user } = useAuth();
   const { data, isLoading } = useQuery<UniversityDataResponse>({
     queryKey: ["university-data"],
     queryFn: async () => {
@@ -35,7 +37,7 @@ export default function Index() {
     <Layout title="Dashboard">
       <div className="flex flex-col gap-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Welcome back, John!</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Welcome back, {user?.name || "Student"}!</h1>
           <p className="text-muted-foreground mt-1">
             Here's what's happening today at the university.
           </p>
