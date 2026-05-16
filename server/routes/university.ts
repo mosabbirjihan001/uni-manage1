@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "fs";
+import { existsSync, mkdirSync, readFileSync } from "fs";
+import { DatabaseSync } from "node:sqlite";
 import path from "path";
 import { RequestHandler } from "express";
 import { Course, ExamItem, Material, NoticeItem, NotificationItem, ScheduleItem, UniversityDataResponse } from "@shared/api";
@@ -38,12 +39,13 @@ const defaultStore: UniversityStore = {
   ],
 };
 
-const dataFilePath = process.env.UNIVERSITY_DATA_FILE || path.join(process.cwd(), "data", "university-data.json");
+const legacyDataFilePath = process.env.UNIVERSITY_DATA_FILE || path.join(process.cwd(), "data", "university-data.json");
+const databaseFilePath = process.env.UNIVERSITY_DATABASE_FILE || path.join(process.cwd(), "data", "university-data.sqlite");
 
 const cloneDefaultStore = (): UniversityStore => JSON.parse(JSON.stringify(defaultStore));
 
 const ensureDataDirectory = () => {
-  mkdirSync(path.dirname(dataFilePath), { recursive: true });
+  mkdirSync(path.dirname(databaseFilePath), { recursive: true });
 };
 
 const normalizeStore = (value: Partial<UniversityStore>): UniversityStore => ({
@@ -58,31 +60,66 @@ const normalizeStore = (value: Partial<UniversityStore>): UniversityStore => ({
   routineImageUrl: value.routineImageUrl || defaultStore.routineImageUrl,
 });
 
-const loadStore = (): UniversityStore => {
-  ensureDataDirectory();
-
-  if (!existsSync(dataFilePath)) {
-    const initialStore = cloneDefaultStore();
-    writeFileSync(dataFilePath, JSON.stringify(initialStore, null, 2), "utf-8");
-    return initialStore;
-  }
+const loadLegacyStore = (): UniversityStore | null => {
+  if (!existsSync(legacyDataFilePath)) return null;
 
   try {
-    return normalizeStore(JSON.parse(readFileSync(dataFilePath, "utf-8")));
+    return normalizeStore(JSON.parse(readFileSync(legacyDataFilePath, "utf-8")));
   } catch {
-    const recoveredStore = cloneDefaultStore();
-    writeFileSync(dataFilePath, JSON.stringify(recoveredStore, null, 2), "utf-8");
-    return recoveredStore;
+    return null;
   }
 };
+
+const database = (() => {
+  ensureDataDirectory();
+  const db = new DatabaseSync(databaseFilePath);
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS university_state (
+      id TEXT PRIMARY KEY,
+      payload TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+  return db;
+})();
+
+const stateExists = () => {
+  const row = database.prepare("SELECT 1 AS has_row FROM university_state WHERE id = ?").get("main") as { has_row: number } | undefined;
+  return Boolean(row);
+};
+
+const persistStore = (nextStore: UniversityStore) => {
+  database
+    .prepare(`
+      INSERT INTO university_state (id, payload, updated_at)
+      VALUES (?, ?, CURRENT_TIMESTAMP)
+      ON CONFLICT(id) DO UPDATE SET
+        payload = excluded.payload,
+        updated_at = CURRENT_TIMESTAMP
+    `)
+    .run("main", JSON.stringify(nextStore));
+};
+
+const loadStore = (): UniversityStore => {
+  try {
+    const row = database.prepare("SELECT payload FROM university_state WHERE id = ?").get("main") as { payload: string } | undefined;
+    if (row) return normalizeStore(JSON.parse(row.payload));
+  } catch {
+  }
+
+  const initialStore = loadLegacyStore() || cloneDefaultStore();
+  persistStore(initialStore);
+  return initialStore;
+};
+
+if (!stateExists()) {
+  persistStore(loadLegacyStore() || cloneDefaultStore());
+}
 
 let store = loadStore();
 
 const saveStore = () => {
-  ensureDataDirectory();
-  const temporaryPath = `${dataFilePath}.tmp`;
-  writeFileSync(temporaryPath, JSON.stringify(store, null, 2), "utf-8");
-  renameSync(temporaryPath, dataFilePath);
+  persistStore(store);
 };
 
 const createNotification = (title: string, message: string, category: NotificationItem["category"]) => {

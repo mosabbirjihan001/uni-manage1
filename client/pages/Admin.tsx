@@ -337,13 +337,13 @@ export default function Admin() {
                 </Badge>
                 <Badge variant="secondary" className="gap-1.5">
                   <Database className="size-3.5" />
-                  JSON database active
+                  SQLite database active
                 </Badge>
               </div>
               <div>
                 <h1 className="text-3xl font-bold tracking-tight">University Management</h1>
                 <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-                  Admin changes are saved on the server in <span className="font-medium text-foreground">data/university-data.json</span> and remain available after refreshes or restarts.
+                  Admin changes are saved on the server in <span className="font-medium text-foreground">data/university-data.sqlite</span> and remain available after refreshes or restarts.
                 </p>
               </div>
             </div>
