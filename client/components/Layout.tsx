@@ -5,7 +5,7 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from "@/co
 import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/use-auth";
-import { Bell, BookOpen, CalendarDays, Clock, GraduationCap, Info, Trash2 } from "lucide-react";
+import { Bell, BookOpen, CalendarDays, Clock, GraduationCap, Info, Megaphone, Trash2 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -30,6 +30,7 @@ const iconMap = {
   routine: CalendarDays,
   exam: Info,
   material: GraduationCap,
+  notice: Megaphone,
   profile: GraduationCap,
   system: Info,
 } satisfies Record<NotificationItem["category"], typeof Info>;

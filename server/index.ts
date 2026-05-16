@@ -15,6 +15,8 @@ import {
   handleUpdateRoutineImage,
   handleAddMaterial,
   handleDeleteMaterial,
+  handleAddNotice,
+  handleDeleteNotice,
   handleGetNotifications,
   handleMarkNotificationRead,
   handleDeleteNotification
@@ -57,6 +59,10 @@ export function createServer() {
   // Materials
   app.post("/api/materials", handleAddMaterial);
   app.delete("/api/materials/:id", handleDeleteMaterial);
+
+  // Notices
+  app.post("/api/notices", handleAddNotice);
+  app.delete("/api/notices/:id", handleDeleteNotice);
 
   // Notifications
   app.get("/api/notifications", handleGetNotifications);

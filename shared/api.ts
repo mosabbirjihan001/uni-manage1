@@ -44,6 +44,7 @@ export interface UniversityDataResponse {
   schedule: ScheduleItem[];
   exams: ExamItem[];
   materials: Material[];
+  notices: NoticeItem[];
   routineImageUrl?: string;
   notifications: NotificationItem[];
 }
@@ -69,13 +70,21 @@ export interface Material {
   uploadedAt: string;
 }
 
+export interface NoticeItem {
+  id: string;
+  title: string;
+  message: string;
+  priority: "normal" | "important" | "urgent";
+  publishedAt: string;
+}
+
 export interface NotificationItem {
   id: string;
   title: string;
   message: string;
   time: string;
   read: boolean;
-  category: "course" | "routine" | "exam" | "material" | "profile" | "system";
+  category: "course" | "routine" | "exam" | "material" | "notice" | "profile" | "system";
 }
 
 export interface AuthResponse {

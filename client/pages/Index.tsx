@@ -1,9 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+ï»¿import { useQuery } from "@tanstack/react-query";
 import { UniversityDataResponse } from "@shared/api";
 import { Layout } from "@/components/Layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, Clock, FileText, Users } from "lucide-react";
+import { BookOpen, Clock, FileText, Megaphone, Users } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
 export default function Index() {
@@ -34,6 +34,7 @@ export default function Index() {
   const upcomingExams = data?.exams.slice(0, 3) || [];
   const totalMaterials = data?.materials.length || 0;
   const totalFaculty = new Set(data?.courses.map((course) => course.teacher)).size;
+  const notices = [...(data?.notices || [])].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, 4);
 
   return (
     <Layout title="Dashboard">
@@ -55,6 +56,45 @@ export default function Index() {
             </div>
           </div>
         </div>
+
+        <Card className="institution-panel overflow-hidden">
+          <CardHeader className="border-b bg-card">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <Megaphone className="h-5 w-5 text-primary" />
+                  CSE Notice Board
+                </CardTitle>
+                <CardDescription>Latest announcements published by the admin office.</CardDescription>
+              </div>
+              <Badge variant="outline">{notices.length} active</Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0">
+            {notices.length ? (
+              <div className="divide-y">
+                {notices.map((notice) => (
+                  <div key={notice.id} className="grid gap-3 p-4 sm:grid-cols-[1fr_auto] sm:items-start">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-semibold">{notice.title}</h3>
+                        <Badge variant={notice.priority === "urgent" ? "destructive" : notice.priority === "important" ? "default" : "secondary"}>
+                          {notice.priority}
+                        </Badge>
+                      </div>
+                      <p className="text-sm leading-6 text-muted-foreground">{notice.message}</p>
+                    </div>
+                    <span className="text-xs text-muted-foreground">
+                      {new Date(notice.publishedAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="p-6 text-sm text-muted-foreground">No notices have been published yet.</div>
+            )}
+          </CardContent>
+        </Card>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <Card className="metric-card">
@@ -121,7 +161,7 @@ export default function Index() {
                         <div className="flex-1 space-y-1">
                           <p className="text-sm font-medium leading-none">{course?.name}</p>
                           <p className="text-xs text-muted-foreground">
-                            {course?.teacher} • {s.room}
+                            {course?.teacher} â€¢ {s.room}
                           </p>
                         </div>
                         <Badge variant={s.type === 'lecture' ? 'default' : 'outline'}>
@@ -152,9 +192,9 @@ export default function Index() {
                       <p className="text-sm font-medium">{course?.name}</p>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <span>{e.date}</span>
-                        <span>•</span>
+                        <span>â€¢</span>
                         <span>{e.time}</span>
-                        <span>•</span>
+                        <span>â€¢</span>
                         <Badge variant="secondary" className="text-[10px] py-0 h-4">
                           {e.type}
                         </Badge>
@@ -170,3 +210,4 @@ export default function Index() {
     </Layout>
   );
 }
+

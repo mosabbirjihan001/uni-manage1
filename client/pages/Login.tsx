@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { GraduationCap, ShieldCheck, User, Building, Hash, Mail, Lock } from "lucide-react";
+import { Binary, Cpu, GraduationCap, ShieldCheck, User, Building, Hash, Mail, Lock, Network } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Login() {
@@ -47,31 +47,43 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 p-4 text-slate-950 md:grid md:place-items-center">
-      <div className="grid w-full max-w-6xl overflow-hidden rounded-lg border border-white/10 bg-white shadow-2xl md:grid-cols-[1fr_520px]">
-        <div className="hidden bg-slate-950 p-10 text-white md:flex md:flex-col md:justify-between">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(14,165,233,0.20),transparent_28rem),linear-gradient(135deg,#f8fafc,#eef7ff_48%,#ecfdf5)] p-4 text-slate-950 md:grid md:place-items-center">
+      <div className="grid w-full max-w-6xl overflow-hidden rounded-lg border border-sky-100 bg-white shadow-2xl shadow-sky-100/70 md:grid-cols-[1fr_520px]">
+        <div className="hidden border-r border-sky-100 bg-gradient-to-br from-sky-50 via-white to-emerald-50 p-10 text-slate-900 md:flex md:flex-col md:justify-between">
           <div>
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-lg shadow-sky-200">
               <GraduationCap className="h-8 w-8" />
             </div>
-            <p className="mt-8 section-heading text-slate-400">University Operations</p>
+            <p className="mt-8 section-heading text-sky-700">CSE Academic Systems</p>
             <h1 className="mt-4 max-w-xl text-4xl font-bold tracking-tight">UniManage Portal</h1>
-            <p className="mt-4 max-w-md text-sm leading-6 text-slate-300">
-              A secure workspace for routines, exams, course resources, faculty assignments, and student profile access.
+            <p className="mt-4 max-w-md text-sm leading-6 text-slate-600">
+              A structured workspace for CSE routines, notices, exams, course resources, faculty assignments, and student profile access.
             </p>
+            <div className="mt-8 grid grid-cols-2 gap-3">
+              <div className="rounded-md border border-sky-100 bg-white/80 p-4 shadow-sm">
+                <Cpu className="h-5 w-5 text-primary" />
+                <p className="mt-3 text-sm font-semibold">Course Intelligence</p>
+                <p className="mt-1 text-xs text-slate-500">Live records for routine and materials.</p>
+              </div>
+              <div className="rounded-md border border-emerald-100 bg-white/80 p-4 shadow-sm">
+                <Network className="h-5 w-5 text-emerald-600" />
+                <p className="mt-3 text-sm font-semibold">Connected Notice Board</p>
+                <p className="mt-1 text-xs text-slate-500">Admin updates reach the dashboard.</p>
+              </div>
+            </div>
           </div>
-          <div className="grid grid-cols-3 gap-3 border-t border-white/10 pt-6 text-sm">
+          <div className="grid grid-cols-3 gap-3 border-t border-sky-100 pt-6 text-sm">
             <div>
-              <p className="text-2xl font-bold">24/7</p>
-              <p className="text-xs text-slate-400">Portal access</p>
+              <p className="text-2xl font-bold text-primary">24/7</p>
+              <p className="text-xs text-slate-500">Portal access</p>
             </div>
             <div>
-              <p className="text-2xl font-bold">Admin</p>
-              <p className="text-xs text-slate-400">Controlled updates</p>
+              <p className="text-2xl font-bold text-primary">CSE</p>
+              <p className="text-xs text-slate-500">Department ready</p>
             </div>
             <div>
-              <p className="text-2xl font-bold">Live</p>
-              <p className="text-xs text-slate-400">Saved records</p>
+              <p className="flex items-center gap-1 text-2xl font-bold text-primary"><Binary className="h-5 w-5" /> Live</p>
+              <p className="text-xs text-slate-500">Saved records</p>
             </div>
           </div>
         </div>
