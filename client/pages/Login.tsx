@@ -47,17 +47,45 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-      <div className="w-full max-w-lg">
-        <div className="text-center mb-8">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground mb-4">
-            <GraduationCap className="h-8 w-8" />
+    <div className="min-h-screen bg-slate-950 p-4 text-slate-950 md:grid md:place-items-center">
+      <div className="grid w-full max-w-6xl overflow-hidden rounded-lg border border-white/10 bg-white shadow-2xl md:grid-cols-[1fr_520px]">
+        <div className="hidden bg-slate-950 p-10 text-white md:flex md:flex-col md:justify-between">
+          <div>
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <GraduationCap className="h-8 w-8" />
+            </div>
+            <p className="mt-8 section-heading text-slate-400">University Operations</p>
+            <h1 className="mt-4 max-w-xl text-4xl font-bold tracking-tight">UniManage Portal</h1>
+            <p className="mt-4 max-w-md text-sm leading-6 text-slate-300">
+              A secure workspace for routines, exams, course resources, faculty assignments, and student profile access.
+            </p>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">UniManage</h1>
-          <p className="text-slate-500 mt-2">University Information Management System</p>
+          <div className="grid grid-cols-3 gap-3 border-t border-white/10 pt-6 text-sm">
+            <div>
+              <p className="text-2xl font-bold">24/7</p>
+              <p className="text-xs text-slate-400">Portal access</p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold">Admin</p>
+              <p className="text-xs text-slate-400">Controlled updates</p>
+            </div>
+            <div>
+              <p className="text-2xl font-bold">Live</p>
+              <p className="text-xs text-slate-400">Saved records</p>
+            </div>
+          </div>
         </div>
 
-        <Card className="border-none shadow-xl shadow-slate-200/50 overflow-hidden">
+        <div className="w-full p-5 sm:p-8">
+          <div className="mb-8 text-center md:hidden">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground mb-4">
+            <GraduationCap className="h-8 w-8" />
+            </div>
+            <h1 className="text-3xl font-bold tracking-tight text-slate-900">UniManage</h1>
+            <p className="text-slate-500 mt-2">University Information Management System</p>
+          </div>
+
+        <Card className="border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
           <CardHeader className="bg-white border-b border-slate-100">
             <CardTitle>Portal Access</CardTitle>
             <CardDescription>Sign in or create your university account</CardDescription>
@@ -168,6 +196,7 @@ export default function Login() {
             </TabsContent>
           </Tabs>
         </Card>
+        </div>
       </div>
     </div>
   );

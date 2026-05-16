@@ -143,6 +143,10 @@
 
   body {
     @apply bg-background text-foreground;
+    background:
+      radial-gradient(circle at top left, hsl(var(--primary) / 0.10), transparent 32rem),
+      linear-gradient(180deg, hsl(var(--background)), hsl(var(--muted) / 0.55));
+    min-height: 100vh;
   }
 
   :where(p, span, li, h1, h2, h3, h4, h5, h6, a, button, label, td, th) {
@@ -154,5 +158,27 @@
   code {
     overflow-x: auto;
     white-space: pre;
+  }
+}
+
+@layer components {
+  .institution-panel {
+    @apply border border-slate-200/80 bg-white/95 shadow-[0_18px_55px_rgba(15,23,42,0.08)] backdrop-blur;
+  }
+
+  .dark .institution-panel {
+    @apply border-slate-800 bg-slate-950/85 shadow-none;
+  }
+
+  .metric-card {
+    @apply overflow-hidden border-slate-200/80 bg-white/95 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg;
+  }
+
+  .dark .metric-card {
+    @apply border-slate-800 bg-slate-950/85 hover:shadow-none;
+  }
+
+  .section-heading {
+    @apply text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground;
   }
 }

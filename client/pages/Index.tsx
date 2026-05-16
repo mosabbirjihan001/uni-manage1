@@ -3,7 +3,7 @@ import { UniversityDataResponse } from "@shared/api";
 import { Layout } from "@/components/Layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, Calendar, Clock, GraduationCap, Users } from "lucide-react";
+import { BookOpen, Clock, FileText, Users } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
 export default function Index() {
@@ -32,62 +32,75 @@ export default function Index() {
   const today = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(new Date());
   const todaySchedule = data?.schedule.filter(s => s.day === today) || [];
   const upcomingExams = data?.exams.slice(0, 3) || [];
+  const totalMaterials = data?.materials.length || 0;
+  const totalFaculty = new Set(data?.courses.map((course) => course.teacher)).size;
 
   return (
     <Layout title="Dashboard">
       <div className="flex flex-col gap-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Welcome back, {user?.name || "Student"}!</h1>
-          <p className="text-muted-foreground mt-1">
-            Here's what's happening today at the university.
-          </p>
+        <div className="institution-panel overflow-hidden rounded-lg">
+          <div className="grid gap-6 bg-slate-950 px-6 py-8 text-white md:grid-cols-[1fr_auto] md:items-end">
+            <div>
+              <p className="section-heading text-slate-400">Academic Operations Portal</p>
+              <h1 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">
+                Welcome back, {user?.name || "Student"}
+              </h1>
+              <p className="mt-2 max-w-2xl text-sm text-slate-300">
+                A consolidated view of classes, faculty schedules, exams, and uploaded course resources.
+              </p>
+            </div>
+            <div className="rounded-md border border-white/10 bg-white/10 px-4 py-3 text-right">
+              <p className="text-xs uppercase tracking-widest text-slate-300">Today</p>
+              <p className="mt-1 text-lg font-bold">{today}</p>
+            </div>
+          </div>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <Card>
+          <Card className="metric-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Courses Enrolled</CardTitle>
               <BookOpen className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{data?.courses.length || 0}</div>
-              <p className="text-xs text-muted-foreground">+2 from last semester</p>
+              <p className="text-xs text-muted-foreground">Active subjects in the catalog</p>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="metric-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Classes Today</CardTitle>
               <Clock className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{todaySchedule.length}</div>
-              <p className="text-xs text-muted-foreground">3 lectures, 1 lab</p>
+              <p className="text-xs text-muted-foreground">Scheduled for {today}</p>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="metric-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Upcoming Exams</CardTitle>
-              <Calendar className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{data?.exams.length || 0}</div>
-              <p className="text-xs text-muted-foreground">Next one in 3 days</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Attendance Rate</CardTitle>
+              <CardTitle className="text-sm font-medium">Faculty Assigned</CardTitle>
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">94%</div>
-              <p className="text-xs text-muted-foreground">Top 10% of class</p>
+              <div className="text-2xl font-bold">{totalFaculty}</div>
+              <p className="text-xs text-muted-foreground">Teachers linked to active courses</p>
+            </CardContent>
+          </Card>
+          <Card className="metric-card">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Uploaded Resources</CardTitle>
+              <FileText className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{totalMaterials}</div>
+              <p className="text-xs text-muted-foreground">PDF and image materials</p>
             </CardContent>
           </Card>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-          <Card className="col-span-4">
+          <Card className="institution-panel col-span-4">
             <CardHeader>
               <CardTitle>Today's Schedule</CardTitle>
               <CardDescription>
@@ -108,7 +121,7 @@ export default function Index() {
                         <div className="flex-1 space-y-1">
                           <p className="text-sm font-medium leading-none">{course?.name}</p>
                           <p className="text-xs text-muted-foreground">
-                            {course?.teacher} â€¢ {s.room}
+                            {course?.teacher} • {s.room}
                           </p>
                         </div>
                         <Badge variant={s.type === 'lecture' ? 'default' : 'outline'}>
@@ -123,7 +136,7 @@ export default function Index() {
               </div>
             </CardContent>
           </Card>
-          <Card className="col-span-3">
+          <Card className="institution-panel col-span-3">
             <CardHeader>
               <CardTitle>Exam Reminders</CardTitle>
               <CardDescription>
@@ -139,9 +152,9 @@ export default function Index() {
                       <p className="text-sm font-medium">{course?.name}</p>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <span>{e.date}</span>
-                        <span>â€¢</span>
+                        <span>•</span>
                         <span>{e.time}</span>
-                        <span>â€¢</span>
+                        <span>•</span>
                         <Badge variant="secondary" className="text-[10px] py-0 h-4">
                           {e.type}
                         </Badge>
